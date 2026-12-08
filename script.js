@@ -91,9 +91,9 @@ const exportButton = document.getElementById("exportButton");
 // 3. HELPER FUNCTIONS
 // ==========================================
 
-const currencyFormatter = new Intl.NumberFormat("en-IN", {
+const currencyFormatter = new Intl.NumberFormat("en-GH", {
     style: "currency",
-    currency: "INR",
+    currency: "GHS",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
 });
