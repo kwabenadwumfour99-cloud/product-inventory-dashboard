@@ -154,7 +154,7 @@ productForm.addEventListener("submit", function (event) {
         price > 1000000000
     ) {
         showMessage(
-            "Enter a valid price greater than ₹0 and no more than ₹1,000,000,000.",
+            "Enter a valid price greater than GH₵0 and no more than GH₵1,000,000,000.",
             true
         );
         productPriceInput.focus();
