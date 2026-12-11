@@ -172,7 +172,7 @@ productForm.addEventListener("submit", function (event) {
         price: price,
         quantity:
     Number(document.getElementById("productQuantity").value),
-        minstock:
+        minStock:
     Number(document.getElementById("productMinStock").value)
     };
 
