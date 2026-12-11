@@ -169,7 +169,11 @@ productForm.addEventListener("submit", function (event) {
     const newProduct = {
         id: Date.now(),
         name: name,
-        price: price
+        price: price,
+        quantity:
+    Number(document.getElementById("productQuantity").value),
+        minstock:
+    Number(document.getElementById("productMinStock").value)
     };
 
     // Avoid duplicate IDs if two products are added quickly.
@@ -281,6 +285,13 @@ function renderProducts() {
             formatCurrency(product.price)
         );
 
+        // Quantity in stock
+        const quantityCell = createElement(
+             "td",
+             "quantity-cell",
+             product.quantity ?? 0
+        );
+
         // Category badge
         const categoryCell = document.createElement("td");
         const category = getCategory(product.price);
@@ -313,7 +324,7 @@ function renderProducts() {
 
         actionCell.appendChild(deleteButton);
 
-        row.append(nameCell, priceCell, categoryCell, actionCell);
+        row.append(nameCell, priceCell, quantityCell, categoryCell, actionCell);
         productTableBody.appendChild(row);
     });
 
