@@ -292,6 +292,20 @@ function renderProducts() {
              product.quantity ?? 0
         );
 
+        const stockStatus =
+            (product.quantity ??0) === 0
+                 ? "Out of stock"
+                 :(product.quantity ?? 0) <=
+        (product.minStock ?? 5)
+                    ? "Low Stock"
+                    :"In Stock";
+
+        const statusCell = createElement(
+            "td",
+            "status-cell",
+            stockStatus
+        );
+
         // Category badge
         const categoryCell = document.createElement("td");
         const category = getCategory(product.price);
@@ -324,7 +338,7 @@ function renderProducts() {
 
         actionCell.appendChild(deleteButton);
 
-        row.append(nameCell, priceCell, quantityCell, categoryCell, actionCell);
+        row.append(nameCell, priceCell, quantityCell, statusCell, categoryCell, actionCell);
         productTableBody.appendChild(row);
     });
 
