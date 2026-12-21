@@ -757,3 +757,23 @@ footer strong {
         padding: 22px;
     }
 }
+
+    /* Stock Status Colours */
+
+.status-in {
+    color: #16845b;
+    background-color: #e6f5ee;
+    font-weight: 600;
+}
+
+.status-low {
+    color: #a16207;
+    background-color: #fef3c7;
+    font-weight: 600;
+}
+
+.status-out {
+    color: #b91c1c;
+    background-color: #fee2e2;
+    font-weight: 600;
+}

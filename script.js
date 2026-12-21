@@ -336,15 +336,23 @@ function renderProducts() {
                     ? "Low Stock"
                     : "In Stock";
 
-        const statusCell = createElement(
-            "td",
-            "status-cell",
-            stockStatus
-        );
+        
 
         // Category badge
         const categoryCell = document.createElement("td");
-        const category = getCategory(product.price);
+        const statusClass = stockStatus === "Out of Stock"
+    ? "status-out"
+    : stockStatus === "Low Stock"
+        ? "status-low"
+        : "status-in";
+
+const statusCell = createElement(
+    "td",
+    (`status-cell ${statusClass}`),
+    stockStatus
+);
+
+const category = getCategory(product.price);
 
         const badge = createElement(
             "span",
