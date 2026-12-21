@@ -497,22 +497,14 @@ tbody tr:hover {
     font-weight: 700;
 }
 
-.product-initial {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    margin-right: 10px;
-    border-radius: 10px;
-    background: #eeecff;
-    color: var(--primary);
-    font-weight: 800;
-    vertical-align: middle;
-}
-
 .price-cell {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+.status-cell {
+    font-weight: 700;
+    font-size: 0.85rem;
 }
 
 .category-badge {
@@ -550,6 +542,19 @@ tbody tr:hover {
 
 .delete-button:hover {
     background: #ffe5e5;
+}
+
+.product-initial {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+    border-radius: 10px;
+    background: #eeecff;
+    color: var(--primary);
+    font-weight: 800;
+    vertical-align: middle;
 }
 
 .product-count {

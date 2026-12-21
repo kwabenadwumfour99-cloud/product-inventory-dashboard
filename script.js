@@ -28,18 +28,31 @@ function loadInventory() {
             return initialProducts.map(product => ({ ...product }));
         }
 
-        return parsedData.filter(product =>
-            product &&
-            Number.isSafeInteger(product.id) &&
-            product.id > 0 &&
-            typeof product.name === "string" &&
-            product.name.trim() !== "" &&
-            product.name.length <= 80 &&
-            typeof product.price === "number" &&
-            Number.isFinite(product.price) &&
-            product.price > 0 &&
-            product.price <= 1000000000
-        );
+      return parsedData
+    .filter(product =>
+        product &&
+        Number.isSafeInteger(product.id) &&
+        product.id > 0 &&
+        typeof product.name === "string" &&
+        product.name.trim() !== "" &&
+        product.name.length <= 80 &&
+        typeof product.price === "number" &&
+        Number.isFinite(product.price) &&
+        product.price > 0 &&
+        product.price <= 1000000000 &&
+        (product.quantity === undefined ||
+            (Number.isSafeInteger(product.quantity) &&
+             product.quantity >= 0)) &&
+        (product.minStock === undefined ||
+            (Number.isSafeInteger(product.minStock) &&
+             product.minStock >= 0))
+    )
+    .map(product => ({
+        ...product,
+        quantity: product.quantity ?? 0,
+        minStock: product.minStock ?? 5
+    }));
+    
     } catch (error) {
         console.error("Could not load saved inventory:", error);
         return initialProducts.map(product => ({ ...product }));
@@ -53,8 +66,7 @@ function saveInventory() {
     } catch (error) {
         console.error("Could not save inventory:", error);
         showMessage(
-            "Changes could not be saved in browser storage.",
-            true
+            "Changes could not be saved in browser storage.", true 
         );
         return false;
     }
@@ -65,14 +77,6 @@ function saveInventory() {
 // ==========================================
 
 const productForm = document.getElementById("productForm");
-const productNameInput = document.getElementById("productName");
-const productPriceInput = document.getElementById("productPrice");
-const formMessage = document.getElementById("formMessage");
-
-const searchInput = document.getElementById("searchInput");
-const categoryFilter = document.getElementById("categoryFilter");
-const sortOrder = document.getElementById("sortOrder");
-
 const productTableBody = document.getElementById("productTableBody");
 const emptyState = document.getElementById("emptyState");
 const productCount = document.getElementById("productCount");
@@ -88,6 +92,15 @@ const affordableNames = document.getElementById("affordableNames");
 const exportButton = document.getElementById("exportButton");
 
 // ==========================================
+
+const productNameInput = document.getElementById("productName");
+const productPriceInput = document.getElementById("productPrice");
+let editingProductId = null;
+const formMessage = document.getElementById("formMessage");
+
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const sortOrder = document.getElementById("sortOrder");
 // 3. HELPER FUNCTIONS
 // ==========================================
 
@@ -161,6 +174,27 @@ productForm.addEventListener("submit", function (event) {
         return;
     }
 
+    const quantity = Number(
+    document.getElementById("productQuantity").value
+);
+
+const minStock = Number(
+    document.getElementById("productMinStock").value
+);
+
+if (
+    !Number.isSafeInteger(quantity) ||
+    quantity < 0 ||
+    !Number.isSafeInteger(minStock) ||
+    minStock < 0
+) {
+    showMessage(
+        "Quantity and minimum stock must be whole numbers of 0 or more.",
+        true
+    );
+    return;
+}
+
     if (inventory.length >= 10000) {
         showMessage("The inventory has reached its product limit.", true);
         return;
@@ -170,10 +204,8 @@ productForm.addEventListener("submit", function (event) {
         id: Date.now(),
         name: name,
         price: price,
-        quantity:
-    Number(document.getElementById("productQuantity").value),
-        minStock:
-    Number(document.getElementById("productMinStock").value)
+        quantity: quantity,
+        minStock: minStock
     };
 
     // Avoid duplicate IDs if two products are added quickly.
@@ -182,8 +214,12 @@ productForm.addEventListener("submit", function (event) {
     }
 
     inventory.push(newProduct);
-    saveInventory();
-    renderDashboard();
+    if (!saveInventory()) {
+    inventory.pop();
+    return;
+}
+
+renderDashboard();
 
     showMessage(`${name} was added successfully!`);
     productForm.reset();
@@ -195,7 +231,7 @@ productForm.addEventListener("submit", function (event) {
 // ==========================================
 
 function calculateTotal(items) {
-    return items.reduce((total, item) => total + item.price, 0);
+    return items.reduce((total, item) => total + (item.price * (item.quantity ?? 0)), 0);
 }
 
 function updateAnalytics() {
@@ -293,12 +329,12 @@ function renderProducts() {
         );
 
         const stockStatus =
-            (product.quantity ??0) === 0
-                 ? "Out of stock"
-                 :(product.quantity ?? 0) <=
+            (product.quantity ?? 0) === 0
+                 ? "Out of Stock"
+                 : (product.quantity ?? 0) <=
         (product.minStock ?? 5)
                     ? "Low Stock"
-                    :"In Stock";
+                    : "In Stock";
 
         const statusCell = createElement(
             "td",
@@ -369,9 +405,13 @@ function deleteProduct(id) {
 
     inventory = inventory.filter(item => item.id !== id);
 
-    saveInventory();
-    renderDashboard();
-    showMessage(`${product.name} was deleted.`);
+    if (!saveInventory()) {
+    inventory.push(product);
+    return;
+}
+
+renderDashboard();
+showMessage(`${product.name} was deleted.`);
 }
 
 // ==========================================
@@ -403,13 +443,28 @@ function escapeCSV(value) {
 }
 
 exportButton.addEventListener("click", function () {
-    const headers = ["Product Name", "Price (INR)", "Category"];
+    const headers = ["Product Name", "Price (GHS)", "Quantity", "Minimum Stock", "Stock Status", "Category"];
 
-    const rows = inventory.map(product => [
+    const rows = inventory.map(product => {
+        const quantity = product.quantity ?? 0;
+        const minStock = product.minStock ?? 5;
+        
+        const stockStatus =
+            quantity === 0
+                 ? "Out of Stock"
+                : quantity <= minStock
+                      ? "Low Stock"
+                      : "In Stock";
+       
+        return [              
         product.name,
         product.price.toFixed(2),
+        quantity,
+        minStock,
+        stockStatus,
         getCategory(product.price)
-    ]);
+    ];
+});
 
     const csvContent = [headers, ...rows]
         .map(row => row.map(escapeCSV).join(","))
