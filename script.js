@@ -77,6 +77,7 @@ function saveInventory() {
 // ==========================================
 
 const productForm = document.getElementById("productForm");
+const submitProductButton = document.getElementById("submitProductButton");
 const productTableBody = document.getElementById("productTableBody");
 const emptyState = document.getElementById("emptyState");
 const productCount = document.getElementById("productCount");
@@ -200,6 +201,43 @@ if (
         return;
     }
 
+  if (editingProductId !== null) {
+    const productIndex = inventory.findIndex(
+        product => product.id === editingProductId
+    );
+
+    if (productIndex === -1) {
+        showMessage("Could not find the product to edit.", true);
+        editingProductId = null;
+        return;
+    }
+
+    const previousProduct = inventory[productIndex];
+
+    inventory[productIndex] = {
+        ...previousProduct,
+        name: name,
+        price: price,
+        quantity: quantity,
+        minStock: minStock
+    };
+
+    if (!saveInventory()) {
+        inventory[productIndex] = previousProduct;
+        return;
+    }
+
+    showMessage(`${name} was updated successfully!`);
+    editingProductId = null;
+
+    submitProductButton.innerHTML = '<span aria-hidden="true">＋</span> Add Product';
+
+} else {
+    if (inventory.length >= 10000) {
+        showMessage("The inventory has reached its product limit.", true);
+        return;
+    }
+
     const newProduct = {
         id: Date.now(),
         name: name,
@@ -214,9 +252,13 @@ if (
     }
 
     inventory.push(newProduct);
+
     if (!saveInventory()) {
-    inventory.pop();
-    return;
+        inventory.pop();
+        return;
+    }
+
+    showMessage(`${name} was added successfully!`);
 }
 
 renderDashboard();
@@ -364,6 +406,23 @@ const category = getCategory(product.price);
 
         // Delete button
         const actionCell = document.createElement("td");
+
+        const editButton = createElement(
+    "button",
+    "edit-button",
+    "Edit"
+);
+
+editButton.type = "button";
+editButton.setAttribute(
+    "aria-label",
+    `Edit ${product.name}`
+);
+
+editButton.addEventListener("click", function () {
+    editProduct(product.id);
+});
+
         const deleteButton = createElement(
             "button",
             "delete-button",
@@ -380,6 +439,7 @@ const category = getCategory(product.price);
             deleteProduct(product.id);
         });
 
+        actionCell.appendChild(editButton);
         actionCell.appendChild(deleteButton);
 
         row.append(nameCell, priceCell, quantityCell, statusCell, categoryCell, actionCell);
@@ -420,6 +480,31 @@ function deleteProduct(id) {
 
 renderDashboard();
 showMessage(`${product.name} was deleted.`);
+}
+
+function editProduct(id) {
+    const product = inventory.find(item => item.id === id);
+
+    if (!product) {
+        showMessage("Product not found.", true);
+        return;
+    }
+
+    editingProductId = id;
+    submitProductButton.innerHTML = '<span aria-hidden="true">✓</span> Update Product';
+
+    productNameInput.value = product.name;
+    productPriceInput.value = product.price;
+
+    document.getElementById("productQuantity").value =
+        product.quantity ?? 0;
+
+    document.getElementById("productMinStock").value =
+        product.minStock ?? 5;
+
+    showMessage(`Editing ${product.name}. Make your changes and submit the form.`);
+
+    productNameInput.focus();
 }
 
 // ==========================================

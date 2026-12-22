@@ -540,6 +540,16 @@ tbody tr:hover {
     font-weight: 700;
 }
 
+.edit-button {
+    border: 1px solid #dbeafe;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
 .delete-button:hover {
     background: #ffe5e5;
 }
