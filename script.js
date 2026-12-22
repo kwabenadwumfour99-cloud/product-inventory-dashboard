@@ -78,6 +78,7 @@ function saveInventory() {
 
 const productForm = document.getElementById("productForm");
 const submitProductButton = document.getElementById("submitProductButton");
+const cancelEditButton = document.getElementById("cancelEditButton");
 const productTableBody = document.getElementById("productTableBody");
 const emptyState = document.getElementById("emptyState");
 const productCount = document.getElementById("productCount");
@@ -231,6 +232,8 @@ if (
     editingProductId = null;
 
     submitProductButton.innerHTML = '<span aria-hidden="true">＋</span> Add Product';
+
+    cancelEditButton.hidden = true;
 
 } else {
     if (inventory.length >= 10000) {
@@ -492,6 +495,7 @@ function editProduct(id) {
 
     editingProductId = id;
     submitProductButton.innerHTML = '<span aria-hidden="true">✓</span> Update Product';
+    cancelEditButton.hidden = false;
 
     productNameInput.value = product.name;
     productPriceInput.value = product.price;
@@ -506,6 +510,23 @@ function editProduct(id) {
 
     productNameInput.focus();
 }
+
+function cancelEdit() {
+    editingProductId = null;
+
+    productForm.reset();
+
+    submitProductButton.innerHTML =
+        '<span aria-hidden="true">＋</span> Add Product';
+
+    cancelEditButton.hidden = true;
+
+    showMessage("Editing cancelled.");
+
+    productNameInput.focus();
+}
+
+cancelEditButton.addEventListener("click", cancelEdit);
 
 // ==========================================
 // 8. RENDER THE ENTIRE DASHBOARD
