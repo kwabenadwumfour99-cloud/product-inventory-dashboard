@@ -8,8 +8,8 @@
 const STORAGE_KEY = "productFlowInventory";
 
 const initialProducts = [
-    { id: 1, name: "Laptop", price: 800 },
-    { id: 2, name: "Mouse", price: 25 }
+    { id: 1, name: "Laptop", category: "Electronics", price: 800 },
+    { id: 2, name: "Mouse", category: "Electronics", price: 25 }
 ];
 
 let inventory = loadInventory();
@@ -28,30 +28,34 @@ function loadInventory() {
             return initialProducts.map(product => ({ ...product }));
         }
 
-      return parsedData
-    .filter(product =>
-        product &&
-        Number.isSafeInteger(product.id) &&
-        product.id > 0 &&
-        typeof product.name === "string" &&
-        product.name.trim() !== "" &&
-        product.name.length <= 80 &&
-        typeof product.price === "number" &&
-        Number.isFinite(product.price) &&
-        product.price > 0 &&
-        product.price <= 1000000000 &&
-        (product.quantity === undefined ||
-            (Number.isSafeInteger(product.quantity) &&
-             product.quantity >= 0)) &&
-        (product.minStock === undefined ||
-            (Number.isSafeInteger(product.minStock) &&
-             product.minStock >= 0))
-    )
-    .map(product => ({
-        ...product,
-        quantity: product.quantity ?? 0,
-        minStock: product.minStock ?? 5
-    }));
+            return parsedData
+            .filter(product =>
+                product &&
+                Number.isSafeInteger(product.id) &&
+                product.id > 0 &&
+                typeof product.name === "string" &&
+                product.name.trim() !== "" &&
+                product.name.length <= 80 &&
+                (product.category === undefined ||
+                    ["Electronics", "Food", "Clothing", "Building Materials", "Furniture", "Other"]
+                        .includes(product.category)) &&
+                typeof product.price === "number" &&
+                Number.isFinite(product.price) &&
+                product.price > 0 &&
+                product.price <= 1000000000 &&
+                (product.quantity === undefined ||
+                    (Number.isSafeInteger(product.quantity) &&
+                     product.quantity >= 0)) &&
+                (product.minStock === undefined ||
+                    (Number.isSafeInteger(product.minStock) &&
+                     product.minStock >= 0))
+            )
+            .map(product => ({
+                ...product,
+                category: product.category ?? "Other",
+                quantity: product.quantity ?? 0,
+                minStock: product.minStock ?? 5
+            }));
     
     } catch (error) {
         console.error("Could not load saved inventory:", error);
@@ -96,6 +100,7 @@ const exportButton = document.getElementById("exportButton");
 // ==========================================
 
 const productNameInput = document.getElementById("productName");
+const productCategoryInput = document.getElementById("productCategory");
 const productPriceInput = document.getElementById("productPrice");
 let editingProductId = null;
 const formMessage = document.getElementById("formMessage");
@@ -154,11 +159,18 @@ productForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const name = productNameInput.value.trim();
+    const category = productCategoryInput.value;
     const price = Number(productPriceInput.value);
 
     if (name === "") {
         showMessage("Please enter a product name.", true);
         productNameInput.focus();
+        return;
+    }
+
+    if (category === "") {
+        showMessage("Please select a product category.", true);
+        productCategoryInput.focus();
         return;
     }
 
@@ -176,15 +188,15 @@ productForm.addEventListener("submit", function (event) {
         return;
     }
 
-    const quantity = Number(
-    document.getElementById("productQuantity").value
-);
+        const quantity = Number(
+        document.getElementById("productQuantity").value
+    );
 
-const minStock = Number(
-    document.getElementById("productMinStock").value
-);
+        const minStock = Number(
+        document.getElementById("productMinStock").value
+    );
 
-if (
+    if (
     !Number.isSafeInteger(quantity) ||
     quantity < 0 ||
     !Number.isSafeInteger(minStock) ||
@@ -202,7 +214,7 @@ if (
         return;
     }
 
-  if (editingProductId !== null) {
+    if (editingProductId !== null) {
     const productIndex = inventory.findIndex(
         product => product.id === editingProductId
     );
@@ -218,6 +230,7 @@ if (
     inventory[productIndex] = {
         ...previousProduct,
         name: name,
+        category: category,
         price: price,
         quantity: quantity,
         minStock: minStock
@@ -244,6 +257,7 @@ if (
     const newProduct = {
         id: Date.now(),
         name: name,
+        category: category,
         price: price,
         quantity: quantity,
         minStock: minStock
@@ -326,7 +340,7 @@ function renderProducts() {
 
         const matchesCategory =
             selectedCategory === "all" ||
-            getCategory(product.price) === selectedCategory;
+            (product.category ?? "Other") === selectedCategory;
 
         return matchesSearch && matchesCategory;
     });
@@ -375,9 +389,8 @@ function renderProducts() {
 
         const stockStatus =
             (product.quantity ?? 0) === 0
-                 ? "Out of Stock"
-                 : (product.quantity ?? 0) <=
-        (product.minStock ?? 5)
+                ? "Out of Stock"
+                : (product.quantity ?? 0) <= (product.minStock ?? 5)
                     ? "Low Stock"
                     : "In Stock";
 
@@ -386,18 +399,18 @@ function renderProducts() {
         // Category badge
         const categoryCell = document.createElement("td");
         const statusClass = stockStatus === "Out of Stock"
-    ? "status-out"
-    : stockStatus === "Low Stock"
-        ? "status-low"
-        : "status-in";
+            ? "status-out"
+            : stockStatus === "Low Stock"
+                ? "status-low"
+                : "status-in";
 
-const statusCell = createElement(
-    "td",
-    (`status-cell ${statusClass}`),
-    stockStatus
-);
+        const statusCell = createElement(
+            "td",
+            `status-cell ${statusClass}`,
+            stockStatus
+        );
 
-const category = getCategory(product.price);
+        const category = product.category ?? "Other";
 
         const badge = createElement(
             "span",
@@ -498,6 +511,7 @@ function editProduct(id) {
     cancelEditButton.hidden = false;
 
     productNameInput.value = product.name;
+    productCategoryInput.value = product.category ?? "Other";
     productPriceInput.value = product.price;
 
     document.getElementById("productQuantity").value =
