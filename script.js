@@ -88,6 +88,7 @@ const emptyState = document.getElementById("emptyState");
 const productCount = document.getElementById("productCount");
 
 const totalProductsElement = document.getElementById("totalProducts");
+const totalStockQuantityElement = document.getElementById("totalStockQuantity");
 const totalValueElement = document.getElementById("totalValue");
 const budgetProductsElement = document.getElementById("budgetProducts");
 const affordableProductsElement = document.getElementById("affordableProducts");
@@ -304,7 +305,13 @@ function updateAnalytics() {
         product => product.price < 200
     );
 
+    const totalStockQuantity = inventory.reduce(
+        (total, product) => total + (product.quantity ?? 0),
+    0
+    );
+    
     totalProductsElement.textContent = inventory.length;
+    totalStockQuantityElement.textContent = totalStockQuantity;
     totalValueElement.textContent = formatCurrency(totalValue);
     budgetProductsElement.textContent = budgetProducts.length;
     affordableProductsElement.textContent = affordableProducts.length;
