@@ -90,6 +90,7 @@ const productCount = document.getElementById("productCount");
 const totalProductsElement = document.getElementById("totalProducts");
 const totalStockQuantityElement = document.getElementById("totalStockQuantity");
 const lowStockProductsElement = document.getElementById("lowStockProducts");
+const outOfStockProductsElement = document.getElementById("outOfStockProducts");
 const totalValueElement = document.getElementById("totalValue");
 const budgetProductsElement = document.getElementById("budgetProducts");
 const affordableProductsElement = document.getElementById("affordableProducts");
@@ -317,9 +318,14 @@ function updateAnalytics() {
             (product.quantity ?? 0) <= (product.minStock ?? 5)
     );
 
+    const outOfStockProducts = inventory.filter(
+        product => (product.quantity ?? 0) === 0
+    );
+
     totalProductsElement.textContent = inventory.length;
     totalStockQuantityElement.textContent = totalStockQuantity;
     lowStockProductsElement.textContent = lowStockProducts.length;
+    outOfStockProductsElement.textContent = outOfStockProducts.length;
     totalValueElement.textContent = formatCurrency(totalValue);
     budgetProductsElement.textContent = budgetProducts.length;
     affordableProductsElement.textContent = affordableProducts.length;
